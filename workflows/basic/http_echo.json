@@ -1,0 +1,73 @@
+{
+  "name": "HTTP Echo",
+  "nodes": [
+    {
+      "parameters": {
+        "path": "echo",
+        "options": {}
+      },
+      "id": "httpTrigger",
+      "name": "HTTP Trigger",
+      "type": "n8n-nodes-base.httpTrigger",
+      "typeVersion": 1,
+      "position": [250, 300],
+      "webhookId": "placeholder-echo"
+    },
+    {
+      "parameters": {
+        "functionCode": "// Echo back input JSON with a timestamp\nconst items = $input.all();\nreturn items.map(item => ({ json: {\n  received: item.json,\n  timestamp: new Date().toISOString()\n}}));"
+      },
+      "id": "functionNode",
+      "name": "Function",
+      "type": "n8n-nodes-base.function",
+      "typeVersion": 1,
+      "position": [520, 300]
+    },
+    {
+      "parameters": {
+        "respondWith": "lastNode",
+        "responseBody": "={{$json}}",
+        "options": {
+          "responseContentType": "application/json"
+        }
+      },
+      "id": "respond",
+      "name": "Respond to Webhook",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1,
+      "position": [760, 300]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "HTTP Trigger": {
+      "main": [
+        [
+          {
+            "node": "Function",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Function": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "staticData": null,
+  "tags": [],
+  "id": null,
+  "versionId": "placeholder-v1"
+}
